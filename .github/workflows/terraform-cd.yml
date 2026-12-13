@@ -1,0 +1,45 @@
+# CD: applies Terraform when a PR is merged into main.
+name: terraform-cd
+
+on:
+  push:
+    branches: [main]
+    paths: ["terraform/**"]
+  workflow_dispatch: {}     # manual run button
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: terraform-dev      # never two applies at once (state locking backs this up)
+  cancel-in-progress: false
+
+env:
+  TF_DIR: terraform/envs/dev
+  TF_VAR_project_id: ${{ vars.GCP_PROJECT_ID }}
+  TF_VAR_github_repo: ${{ github.repository }}
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    environment: dev        # add required reviewers on this environment for a manual approval gate
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ vars.WIF_PROVIDER }}
+          service_account: ${{ vars.CI_SA_EMAIL }}
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.9.8
+
+      - name: init
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform init -input=false -backend-config="bucket=${{ vars.GCP_PROJECT_ID }}-tfstate"
+
+      - name: apply
+        working-directory: ${{ env.TF_DIR }}
+        run: terraform apply -input=false -auto-approve

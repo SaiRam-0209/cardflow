@@ -1,0 +1,16 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+tfplan
+plan.txt
+.terraform.lock.hcl.bak
+# Python
+__pycache__/
+.venv/
+*.pyc
+# Local data and secrets
+data/
+*.json.key
+.env
