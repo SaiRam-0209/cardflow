@@ -7,3 +7,8 @@ variable "github_repo" {
   type        = string
   description = "owner/repo for GitHub Actions, e.g. SaiRam-0209/cardflow"
 }
+
+variable "oltp_running" {
+  type    = bool
+  default = true
+}
