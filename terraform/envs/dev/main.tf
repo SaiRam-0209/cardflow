@@ -25,3 +25,10 @@ module "github_wif" {
   project_id  = var.project_id
   github_repo = var.github_repo
 }
+
+module "cloudsql" {
+  source  = "../../modules/cloudsql"
+  region  = var.region
+  labels  = local.labels
+  running = var.oltp_running
+}
